@@ -1,0 +1,21 @@
+[tool.poetry]
+name = "product-service"
+version = "0.0.1"
+description = "Product Service implementation for Plytix code challenge"
+authors = ["John Doe <jd@plytix.com>"]
+readme = "README.md"
+packages = [{include = "product_service", from= "src"}]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "^0.92"
+uvicorn = "^0.20"
+
+
+[tool.poetry.group.test.dependencies]
+pytest = "*"
+pytest-asyncio = "*"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
