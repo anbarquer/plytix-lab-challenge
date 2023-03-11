@@ -7,6 +7,7 @@
 .EXPORT_ALL_VARIABLES:
 UNAME		:= $(shell uname -s)
 IMAGE_HASH  := $(docker images | awk '$1 == "plytix-product-service" { print $3 }')
+DOCKER_COMPOSE :=$(docker-compose)
 
 define BROWSER_PYSCRIPT
 import os, webbrowser, sys
@@ -45,23 +46,26 @@ test:   ## Tests
 coverage:   ## Coverage
 	@python -m poetry run pytest --cov=app tests/
 
-docker-tag:  ## Tag image
-   @docker tag $(IMAGE_HASH) anbarquer/plytix-product-service:0.0.1
+docker-tag:  ## Tag Docker image
+	@docker tag $(IMAGE_HASH) anbarquer/plytix-product-service:0.0.1
+
+docker-login:  ## Push image
+	@docker login -u anbarquer -p dckr_pat_8net8mOgdTZV3zZqeEezL2ymoJA
 
 docker-push:  ## Push image
-   @docker push anbarquer/plytix-product-service:0.0.1
+	@docker push anbarquer/plytix-product-service:0.0.1
 
 docker-build:  ## Build docker image
-   @docker build -f docker-compose/Dockerfile -t plytix-product-service:0.0.1 .
+	@docker build -f docker-compose/Dockerfile -t plytix-product-service:0.0.1 .
 
 http-server:  ## Serve bulk load data
 	@python -m http.server 8666 --bind 127.0.0.1 --directory resources/
 
 local-up:  ## Start local development environment
-	@docker-compose -f docker-compose/docke-compose.yml up --build -d
+	$(DOCKER_COMPOSE) -f docker-compose/docker-compose.yml up --build -d
 
 local-stop:  ## Stop local development environment
-	@docker-compose -f docker-compose/docker-compose.yml down
+	@docker-compose -f ./docker-compose/docker-compose.yml down
 
 
 
