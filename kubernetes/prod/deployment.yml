@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: plytix-product-service-deployment
+  namespace: challenge
+spec:
+  selector:
+    matchLabels:
+      app: plytix-product-service
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: plytix-product-service
+    spec:
+      containers:
+        - name: plytix-product-service
+          image: "anbarquer/plytix-product-service:0.0.1"
+          command: [ "uvicorn" ]
+          args: [ "app.main:app", "--log-level", "debug", "--port", "5000", "--host", "0.0.0.0", "--workers", "1" ]
+          ports:
+            - name: http
+              containerPort: 5000
+          imagePullPolicy: Always
+          resources:
+            limits:
+              cpu: "120m"
+              memory: "250Mi"
+            requests:
+              cpu: "70m"
+              memory: "50Mi"
+          env:
+            - name: LOG_LEVEL
+              value: "DEBUG"
+            - name: PROJECT_NAME
+              value: "plytix-product-service"
+            - name: API_PREFIX
+              value: "/api/v1"
+            - name: API_PORT
+              value: "5000"
+            - name: OPENAPI_URL
+              value: ""
+            - name: BACKEND_CORS_ORIGINS
+              value: '["*"]'
+            - name: MONGODB_HOST
+              value: "mongo-service"
+            - name: MONGODB_PORT
+              value: "27017"
+          envFrom:
+            - secretRef:
+                name: plytix-product-service-secret
+            - configMapRef:
+                name: plytix-product-service-config
+

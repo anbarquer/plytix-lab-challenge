@@ -1,41 +1,67 @@
-export PYTHONPATH := "${PYTHONPATH}:${CURDIR}/src:${CURDIR}/tests"
-include ./default-env
+# Makefile for plytix-product-service
+# Licence MIT
 
 .EXPORT_ALL_VARIABLES:
 
-PYTHON=. venv/bin/activate && python
+# Variables
+.EXPORT_ALL_VARIABLES:
+UNAME		:= $(shell uname -s)
+IMAGE_HASH  := $(docker images | awk '$1 == "plytix-product-service" { print $3 }')
 
-run: requirements
-	$(PYTHON) src/product_service/main.py
+define BROWSER_PYSCRIPT
+import os, webbrowser, sys
 
-init_venv:
-	python3 -m venv venv
+try:
+	from urllib import pathname2url
+except:
+	from urllib.request import pathname2url
 
-poetry: init_venv
-	$(PYTHON) -m pip install -U pip
-	$(PYTHON) -m pip install poetry
+webbrowser.open("file://" + pathname2url(os.path.abspath(sys.argv[1])))
+endef
+define PRINT_HELP_PYSCRIPT
+import re, sys
 
-requirements: poetry
-	$(PYTHON) -m poetry install --no-root --only main
+for line in sys.stdin:
+	match = re.match(r'^([a-zA-Z_-]+):.*?## (.*)$$', line)
+	if match:
+		target, help = match.groups()
+		print("* %-20s %s" % (target, help))
+endef
 
-requirements-test: poetry
-	$(PYTHON) -m poetry update
+BROWSER := python3 -c "$$BROWSER_PYSCRIPT"
 
-test: requirements-test
-	$(PYTHON) -m pytest -vv -- src tests
+debug:	## Debug Makefile itself
+	@echo $(UNAME)
 
-build:
-	docker build -t plytix-product-service:`$(PYTHON) -m poetry version -s` --rm .
+help:  	## Show this message
+	@python -c "$$PRINT_HELP_PYSCRIPT" < $(MAKEFILE_LIST)
 
-docker-run: build
-	docker run --rm -m 100m --env-file default-env -p ${SERVICE_PORT}:${SERVICE_PORT} plytix-product-service:`$(PYTHON) -m poetry version -s`
+linter:   ## Linter
+	@python -m poetry run flake8 app
 
-start-mongodb-docker:
-	docker pull mongo
-	docker run -d --rm --name test-mongo -p 27017:27017 mongo
+test:   ## Tests
+	@python -m poetry run coverage run --source app -m pytest tests
 
-stop-mongodb-docker:
-	docker stop test-mongo
+coverage:   ## Coverage
+	@python -m poetry run pytest --cov=app tests/
 
-http-server:
-	$(PYTHON) -m http.server 8666 --bind 127.0.0.1 --directory resources/
+docker-tag:  ## Tag image
+   @docker tag $(IMAGE_HASH) anbarquer/plytix-product-service:0.0.1
+
+docker-push:  ## Push image
+   @docker push anbarquer/plytix-product-service:0.0.1
+
+docker-build:  ## Build docker image
+   @docker build -f docker-compose/Dockerfile -t plytix-product-service:0.0.1 .
+
+http-server:  ## Serve bulk load data
+	@python -m http.server 8666 --bind 127.0.0.1 --directory resources/
+
+local-up:  ## Start local development environment
+	@docker-compose -f docker-compose/docke-compose.yml up --build -d
+
+local-stop:  ## Stop local development environment
+	@docker-compose -f docker-compose/docker-compose.yml down
+
+
+

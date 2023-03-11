@@ -4,18 +4,40 @@ version = "0.0.1"
 description = "Product Service implementation for Plytix code challenge"
 authors = ["John Doe <jd@plytix.com>"]
 readme = "README.md"
-packages = [{include = "product_service", from= "src"}]
 
 [tool.poetry.dependencies]
 python = "^3.11"
-fastapi = "^0.92"
-uvicorn = "^0.20"
+fastapi = "^0.94.0"
+uvicorn = "^0.21.0"
+pydantic = "^1.10.6"
+httpx = "^0.23.3"
 
-
-[tool.poetry.group.test.dependencies]
-pytest = "*"
-pytest-asyncio = "*"
+[tool.poetry.dev-dependencies]
+flake8 = "^6.0.0"
+pytest = "^7.2.2"
+pytest-asyncio = "^0.20.3"
+pytest-cov = "^4.0.0"
+coverage = "^7.1.0"
 
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+addopts = "-p no:warnings"
+
+[tool.coverage.report]
+fail_under = 70
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if self\\.debug",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if 0:",
+    "if __name__ == .__main__.:"
+]
+omit = [
+        "*tests*",
+        "*__init__*",
+]
