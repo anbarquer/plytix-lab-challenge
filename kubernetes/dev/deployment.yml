@@ -42,10 +42,6 @@ spec:
               value: "/openapi.json"
             - name: BACKEND_CORS_ORIGINS
               value: '["*"]'
-            - name: MONGODB_HOST
-              value: "mongo-service"
-            - name: MONGODB_PORT
-              value: "27017"
           envFrom:
             - secretRef:
                 name: plytix-product-service-secret

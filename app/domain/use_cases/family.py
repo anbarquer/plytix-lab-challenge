@@ -1,0 +1,50 @@
+# -*- coding: utf-8 -*-
+
+from pydantic import UUID4
+
+from app.domain.entities.family import FamilyList, FamilyResponse
+from app.domain.repositories.family import FamilyRepo
+from app.domain.repositories.product import ProductRepo
+
+
+class FamilyUseCase(object):
+    product: ProductRepo
+    family: FamilyRepo
+
+    def __init__(
+            self,
+            product: ProductRepo,
+            family: FamilyRepo,
+    ) -> None:
+        self.product = product
+        self.family = family
+
+    async def get_all(
+            self,
+            owner: UUID4,
+    ) -> FamilyList | None:
+        return await self.family.get_all(owner=owner)
+
+    async def create_family(
+            self,
+            owner: UUID4,
+            name: str,
+            parent: str | None = None,
+            attributes: dict[str, str | int | bool | list | None] = None
+    ) -> None:
+        await self.family.create(
+            owner=owner,
+            name=name,
+            parent=parent,
+            attributes=attributes,
+        )
+
+    async def get_by_id(
+            self,
+            owner: UUID4,
+            family_id: int,
+    ) -> FamilyResponse | None:
+        return await self.family.get_by_id(
+            owner=owner,
+            family_id=family_id,
+        )

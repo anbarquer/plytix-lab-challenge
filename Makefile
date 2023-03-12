@@ -1,71 +1,46 @@
-# Makefile for plytix-product-service
-# Licence MIT
+include ./default-env
 
 .EXPORT_ALL_VARIABLES:
 
-# Variables
-.EXPORT_ALL_VARIABLES:
-UNAME		:= $(shell uname -s)
-IMAGE_HASH  := $(docker images | awk '$1 == "plytix-product-service" { print $3 }')
-DOCKER_COMPOSE :=$(docker-compose)
+PYTHON=. venv/bin/activate && python
 
-define BROWSER_PYSCRIPT
-import os, webbrowser, sys
+run: requirements
+	$(PYTHON) -m uvicorn app.main:app --log-level debug --port ${SERVICE_PORT} --host 0.0.0.0 --workers 1
 
-try:
-	from urllib import pathname2url
-except:
-	from urllib.request import pathname2url
+init_venv:
+	python3 -m venv venv
 
-webbrowser.open("file://" + pathname2url(os.path.abspath(sys.argv[1])))
-endef
-define PRINT_HELP_PYSCRIPT
-import re, sys
+poetry: init_venv
+	$(PYTHON) -m pip install -U pip
+	$(PYTHON) -m pip install poetry
 
-for line in sys.stdin:
-	match = re.match(r'^([a-zA-Z_-]+):.*?## (.*)$$', line)
-	if match:
-		target, help = match.groups()
-		print("* %-20s %s" % (target, help))
-endef
+requirements: poetry
+	$(PYTHON) -m poetry install --no-root --only main
 
-BROWSER := python3 -c "$$BROWSER_PYSCRIPT"
+requirements-test: poetry
+	$(PYTHON) -m poetry update
 
-debug:	## Debug Makefile itself
-	@echo $(UNAME)
+test: requirements-test
+	$(PYTHON) -m poetry run coverage run --source app -m pytest tests
 
-help:  	## Show this message
-	@python -c "$$PRINT_HELP_PYSCRIPT" < $(MAKEFILE_LIST)
+build:
+	docker build -f docker-compose/Dockerfile -t plytix-product-service:`$(PYTHON) -m poetry version -s` --rm .
 
-linter:   ## Linter
-	@python -m poetry run flake8 app
+docker-run: build
+	docker run --rm -m 100m --env-file default-env -p ${SERVICE_PORT}:${SERVICE_PORT} plytix-product-service:`$(PYTHON) -m poetry version -s`
 
-test:   ## Tests
-	@python -m poetry run coverage run --source app -m pytest tests
+start-mongodb-docker:
+	docker pull mongo
+	docker run -d --rm --name test-mongo -p 27017:27017 mongo
 
-coverage:   ## Coverage
-	@python -m poetry run pytest --cov=app tests/
+stop-mongodb-docker:
+	docker stop test-mongo
 
-docker-tag:  ## Tag Docker image
-	@docker tag $(IMAGE_HASH) anbarquer/plytix-product-service:0.0.1
+http-server:
+	$(PYTHON) -m http.server 8666 --bind 127.0.0.1 --directory resources/
 
-docker-login:  ## Push image
-	@docker login -u anbarquer -p dckr_pat_8net8mOgdTZV3zZqeEezL2ymoJA
+linter:
+	$(PYTHON) -m poetry run flake8 app
 
-docker-push:  ## Push image
-	@docker push anbarquer/plytix-product-service:0.0.1
-
-docker-build:  ## Build docker image
-	@docker build -f docker-compose/Dockerfile -t plytix-product-service:0.0.1 .
-
-http-server:  ## Serve bulk load data
-	@python -m http.server 8666 --bind 127.0.0.1 --directory resources/
-
-local-up:  ## Start local development environment
-	$(DOCKER_COMPOSE) -f docker-compose/docker-compose.yml up --build -d
-
-local-stop:  ## Stop local development environment
-	@docker-compose -f ./docker-compose/docker-compose.yml down
-
-
-
+coverage:
+	$(PYTHON) -m poetry run pytest --cov=app tests/

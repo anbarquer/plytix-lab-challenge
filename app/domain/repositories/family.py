@@ -7,7 +7,7 @@ from typing import Any
 class FamilyRepo(metaclass=ABCMeta):
 
     @abstractmethod
-    async def authenticate(
+    async def get_by_id(
             self,
             *args,
             **kwargs,
@@ -15,7 +15,31 @@ class FamilyRepo(metaclass=ABCMeta):
         raise NotImplementedError
 
     @abstractmethod
-    async def decode_token(
+    async def get_all(
+            self,
+            *args,
+            **kwargs,
+    ) -> Any:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def create(
+            self,
+            *args,
+            **kwargs,
+    ) -> Any:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def update(
+            self,
+            *args,
+            **kwargs,
+    ) -> Any:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def delete(
             self,
             *args,
             **kwargs,

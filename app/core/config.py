@@ -2,7 +2,7 @@
 
 import os
 from ast import literal_eval
-from typing import Union
+from typing import Union, Optional
 
 from pydantic import BaseSettings, AnyHttpUrl, validator, BaseModel
 
@@ -15,13 +15,17 @@ class Settings(BaseSettings):
     BACKEND_CORS_ORIGINS: list[Union[AnyHttpUrl | str]] = literal_eval(os.environ.get('BACKEND_CORS_ORIGINS', '["*"]'))
     HEALTH_CHECK_ENDPOINT: str = os.environ.get('HEALTH_CHECK_ENDPOINT', '/health-check')
     MONGODB_HOST: str = os.environ.get('MONGODB_HOST', 'localhost')
-    MONGODB_POST: str = int(os.environ.get('MONGODB_PORT', '27017'))
+    MONGODB_PORT: int = int(os.environ.get('MONGODB_PORT', '27017'))
+    MONGODB_DATABASE: str = os.environ.get('MONGODB_DATABASE', 'product-service')
 
     IDP_BASE_URL: str = os.environ.get('IDP_BASE_URL', 'http://idp-service')
     IDP_REALM_NAME: str = os.environ.get('IDP_REALM_NAME', 'realm')
     IDP_CLIENT_ID: str = os.environ.get('IDP_CLIENT_ID')
     IDP_CLIENT_SECRET: str = os.environ.get('IDP_CLIENT_SECRET')
-    IDP_INTROSPECT_ENDPOINT: str = os.environ.get('IDP_INTROSPECT_ENDPOINT', '')
+    IDP_INTROSPECT_ENDPOINT: str = os.environ.get('IDP_INTROSPECT_ENDPOINT')
+
+    USER_MANAGEMENT: bool = os.environ.get('USER_MANAGEMENT', 'False')
+    RESOURCES_PATH: str = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'resources')
 
     @validator(
         'BACKEND_CORS_ORIGINS',
@@ -36,6 +40,23 @@ class Settings(BaseSettings):
         elif isinstance(v, (list, str)):
             return v
         raise ValueError(v)
+
+    @validator(
+        'USER_MANAGEMENT',
+        pre=True
+    )
+    def yaml_type_conversion(
+            cls,
+            v: Optional[str],
+    ) -> bool:
+        if v is None:
+            return False
+        elif isinstance(v, str):
+            return True if v == 'True' else False
+        raise ValueError(v)
+
+    class Config:
+        case_sensitive = True
 
 
 settings = Settings()
