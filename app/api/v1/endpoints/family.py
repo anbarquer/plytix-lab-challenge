@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
-
 from fastapi import APIRouter, status, Body, Depends
 
-from app.core.security import verify_token
+from app.core.config import settings
+from app.core.security import verify_token, mock_verfy_token
 from app.domain.entities.family import FamilyRequest, FamilyResponse
 from app.domain.use_cases.family import FamilyUseCase
 from app.infra.database.repositories.family import FamilyMongoDBRepo
@@ -16,7 +16,7 @@ router = APIRouter()
     path='/',
 )
 async def get_all_families(
-        owner=Depends(verify_token),
+        owner=Depends(verify_token if settings.USER_MANAGEMENT is True else mock_verfy_token),
         use_case=Depends(
             lambda: FamilyUseCase(
                 family=FamilyMongoDBRepo(),
@@ -35,7 +35,7 @@ async def get_all_families(
 )
 async def get_a_family(
         family_id: int,
-        owner=Depends(verify_token),
+        owner=Depends(verify_token if settings.USER_MANAGEMENT is True else mock_verfy_token),
         use_case=Depends(
             lambda: FamilyUseCase(
                 family=FamilyMongoDBRepo(),
@@ -54,7 +54,7 @@ async def get_a_family(
     status_code=status.HTTP_201_CREATED
 )
 async def create_family(
-        owner=Depends(verify_token),
+        owner=Depends(verify_token if settings.USER_MANAGEMENT is True else mock_verfy_token),
         use_case=Depends(
             lambda: FamilyUseCase(
                 family=FamilyMongoDBRepo(),
@@ -72,11 +72,11 @@ async def create_family(
 
 
 @router.put(
-    path='/{family_id}'
+    path='/{family_id}/'
 )
 async def update_family(
         family_id: int,
-        owner=Depends(verify_token),
+        owner=Depends(verify_token if settings.USER_MANAGEMENT is True else mock_verfy_token),
         use_case=Depends(
             lambda: FamilyUseCase(
                 family=FamilyMongoDBRepo(),
@@ -85,7 +85,7 @@ async def update_family(
         ),
         family: FamilyRequest = Body(...)
 ) -> None:
-    return use_case.delete_by_id(
+    return await use_case.update_by_id(
         family_id=family_id,
         owner=owner,
         name=family.name,
@@ -95,12 +95,12 @@ async def update_family(
 
 
 @router.delete(
-    path='/{family_id}',
+    path='/{family_id}/',
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def delete_family(
         family_id: int,
-        owner=Depends(verify_token),
+        owner=Depends(verify_token if settings.USER_MANAGEMENT is True else mock_verfy_token),
         use_case=Depends(
             lambda: FamilyUseCase(
                 family=FamilyMongoDBRepo(),
@@ -108,7 +108,7 @@ async def delete_family(
             )
         ),
 ) -> None:
-    return use_case.delete_by_id(
+    return await use_case.delete_by_id(
         owner=owner,
         family_id=family_id,
     )

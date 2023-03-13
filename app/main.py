@@ -32,6 +32,7 @@ app.include_router(v1_router, prefix=settings.API_PREFIX)
 @app.on_event('startup')
 async def startup_event():
     logger.debug('Starting service...')
+    logger.debug('User management %s' % settings.USER_MANAGEMENT)
 
 
 @app.on_event('shutdown')

@@ -47,8 +47,8 @@ class FamilyMongoDBRepo(FamilyRepo):
             self,
             owner: UUID4,
             name: str,
+            attributes: dict[str, str | int | bool | list | None],
             parent: str | None = None,
-            attributes: dict[str, str | int | bool | list | None] = None
     ) -> None:
         logger.debug('create family %s. owner %s' % (name, owner))
         with mongo_db() as mongo:
@@ -65,18 +65,21 @@ class FamilyMongoDBRepo(FamilyRepo):
             family_id: int,
             owner: UUID4,
             name: str,
+            attributes: dict[str, str | int | bool | list | None],
             parent: str | None = None
     ) -> None:
         logger.debug('update family %s. owner %s' % (family_id, owner))
         with mongo_db() as mongo:
             return mongo.family.update_one({
                 '_id': object_id_from_int(family_id),
-                '$set': {
+                'owner': owner
+            },
+                {'$set': {
                     'owner': owner,
                     'name': name,
-                    'parent': parent
-                }
-            })
+                    'parent': parent,
+                    'attributes': attributes
+                }}, upsert=True)
 
     async def delete(
             self,

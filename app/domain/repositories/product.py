@@ -45,3 +45,19 @@ class ProductRepo(metaclass=ABCMeta):
             **kwargs,
     ) -> Any:
         raise NotImplementedError
+
+    @abstractmethod
+    async def get_by_sku(
+            self,
+            *args,
+            **kwargs,
+    ) -> Any:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def get_by_text(
+            self,
+            *args,
+            **kwargs,
+    ) -> Any:
+        raise NotImplementedError

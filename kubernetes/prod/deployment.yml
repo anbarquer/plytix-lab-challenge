@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: plytix-product-service
-          image: "anbarquer/plytix-product-service:0.0.1"
+          image: anbarquer/plytix-product-service:0.0.1
           command: [ "uvicorn" ]
           args: [ "app.main:app", "--log-level", "debug", "--port", "5000", "--host", "0.0.0.0", "--workers", "1" ]
           ports:

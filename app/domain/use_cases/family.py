@@ -54,7 +54,7 @@ class FamilyUseCase(object):
             owner: UUID4,
             family_id: int,
     ) -> None:
-        return await self.family.delete(
+        await self.family.delete(
             owner=owner,
             family_id=family_id,
         )
@@ -64,11 +64,13 @@ class FamilyUseCase(object):
             owner: UUID4,
             family_id: int,
             name: str,
+            attributes: dict[str, str | int | bool | list | None],
             parent: str | None = None
     ) -> None:
-        return await self.family.update(
+        await self.family.update(
             family_id=family_id,
             owner=owner,
+            attributes=attributes,
             name=name,
             parent=parent,
         )

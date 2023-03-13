@@ -21,7 +21,29 @@ class ProductRequest(BaseModel):
         allow_population_by_field_name = True
         arbitrary_types_allowed = True
         schema_extra: dict = {
-            'examples': []
+            'examples': [
+                {
+                    'title': 'regional',
+                    'description': 'streamline viral metrics',
+                    'price': 33,
+                    'weight': 90,
+                    'custom': None
+                },
+                {
+                    'title': 'infrastructure',
+                    'description': 'integrate B2C eyeballs',
+                    'price': 94,
+                    'weight': 94,
+                    'custom': None
+                },
+                {
+                    'title': 'algorithm',
+                    'description': 'repurpose viral convergence',
+                    'price': 80,
+                    'weight': 31,
+                    'custom': None
+                }
+            ]
         }
 
 
@@ -40,6 +62,40 @@ class ProductResponse(BaseModel):
         arbitrary_types_allowed = True
         json_encoders = {
             ObjectId: lambda v: int_from_object_id(v),
+        }
+        schema_extra: dict = {
+            'examples': [
+                {
+                    '_id': 8,
+                    'owner': 'ba50895f-2a40-4b88-bb6e-8859914742b5',
+                    'sku': '9958750e-a419-4b75-8395-5b6e33fff5f0',
+                    'title': 'regional',
+                    'description': 'streamline viral metrics',
+                    'price': 33,
+                    'weight': 90,
+                    'custom': None
+                },
+                {
+                    '_id': 11,
+                    'owner': 'ba50895f-2a40-4b88-bb6e-8859914742b5',
+                    'sku': 'b01b1f11-e00e-4d8e-b2ba-136d4495e66c',
+                    'title': 'infrastructure',
+                    'description': 'integrate B2C eyeballs',
+                    'price': 94,
+                    'weight': 94,
+                    'custom': None
+                },
+                {
+                    '_id': 13,
+                    'owner': 'ba50895f-2a40-4b88-bb6e-8859914742b5',
+                    'sku': '4e3d9f56-73b1-48fc-b981-f4ddfa6bdf40',
+                    'title': 'algorithm',
+                    'description': 'repurpose viral convergence',
+                    'price': 80,
+                    'weight': 31,
+                    'custom': None
+                }
+            ]
         }
 
 

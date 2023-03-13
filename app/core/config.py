@@ -25,7 +25,6 @@ class Settings(BaseSettings):
     IDP_INTROSPECT_ENDPOINT: str = os.environ.get('IDP_INTROSPECT_ENDPOINT')
 
     USER_MANAGEMENT: bool = os.environ.get('USER_MANAGEMENT', 'False')
-    RESOURCES_PATH: str = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'resources')
 
     @validator(
         'BACKEND_CORS_ORIGINS',
@@ -86,7 +85,7 @@ class LogConfig(BaseModel):
         'logfile': {
             'formatter': 'default',
             'class': 'logging.FileHandler',
-            'filename': 'command_logs.log',
+            'filename': f'{LOGGER_NAME}.log',
             'mode': 'a+',
             'delay': True,
         },
@@ -94,13 +93,7 @@ class LogConfig(BaseModel):
     loggers = {
         settings.PROJECT_NAME: {
             'handlers': [
-                'default'
-            ],
-            'level': LOG_LEVEL
-        },
-        'cli': {
-            'handlers': [
-                'default',
+                'default',  # Add logfile to save logger output to a file
             ],
             'level': LOG_LEVEL
         },

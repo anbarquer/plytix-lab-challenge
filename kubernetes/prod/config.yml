@@ -10,4 +10,4 @@ data:
   MONGODB_HOST: "mongo-service"
   MONGODB_PORT: "27017"
   MONGODB_DATABASE: "product-service"
-  USER_MANAGEMENT: "False"
+  USER_MANAGEMENT: "True"

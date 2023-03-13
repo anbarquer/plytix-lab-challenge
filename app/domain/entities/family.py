@@ -15,6 +15,35 @@ class FamilyRequest(BaseModel):
     parent: str | None = None
     attributes: dict[str, str | int | bool | list | None] = None
 
+    class Config:
+        allow_population_by_field_name = True
+        arbitrary_types_allowed = True
+        json_encoders = {
+            ObjectId: lambda v: int_from_object_id(v),
+        }
+        schema_extra: dict = {
+            'examples': [
+                {
+                    'name': 'Books',
+                    'parent': None,
+                    'attributes': {
+                        'author': 'str',
+                        'isbn': 'str',
+                        'publisher': 'str',
+                        'pages': 'int'
+                    }
+                },
+                {
+                    'name': 'Comics',
+                    'parent': 1,
+                    'attributes': {
+                        'artists': 'array',
+                        'format': 'str'
+                    }
+                }
+            ]
+        }
+
 
 class FamilyResponse(BaseModel):
     id: PyObjectId = PydanticField(default_factory=PyObjectId, alias='_id')
@@ -28,6 +57,32 @@ class FamilyResponse(BaseModel):
         arbitrary_types_allowed = True
         json_encoders = {
             ObjectId: lambda v: int_from_object_id(v),
+        }
+        schema_extra: dict = {
+            'examples': [
+                {
+                    '_id': 1,
+                    'owner': '24db5072-3a6a-4aa5-b45c-ec6606b49dee',
+                    'name': 'Books',
+                    'parent': None,
+                    'attributes': {
+                        'author': 'str',
+                        'isbn': 'str',
+                        'publisher': 'str',
+                        'pages': 'int'
+                    }
+                },
+                {
+                    '_id': 3,
+                    'owner': '24db5072-3a6a-4aa5-b45c-ec6606b49dee',
+                    'name': 'Comics',
+                    'parent': 1,
+                    'attributes': {
+                        'artists': 'array',
+                        'format': 'str'
+                    }
+                }
+            ]
         }
 
 

@@ -5,7 +5,6 @@ from pydantic import UUID4
 from app.domain.entities.product import ProductResponse
 from app.domain.repositories.family import FamilyRepo
 from app.domain.repositories.product import ProductRepo
-from app.infra.database.mongodb import int_from_object_id
 
 
 class ProductUseCase(object):
@@ -24,20 +23,7 @@ class ProductUseCase(object):
             self,
             owner: UUID4,
     ) -> list[dict]:
-        rows: list = []
-        for row in await self.product.get_all(owner=owner):
-            rows.append({
-                '_id': int_from_object_id(row['_id']),
-                'owner': row['owner'],
-                'sku': row['sku'],
-                'title': row['title'],
-                'description': row['description'],
-                'price': row['price'],
-                'weight': row['weight'],
-                'custom': row['custom'],
-            })
-
-        return rows
+        return await self.product.get_all(owner=owner)
 
     async def create_product(
             self,
@@ -63,6 +49,56 @@ class ProductUseCase(object):
             product_id: int,
     ) -> ProductResponse | None:
         return await self.product.get_by_id(
+            owner=owner,
+            product_id=product_id,
+        )
+
+    async def get_by_sku(
+            self,
+            owner: UUID4,
+            sku: UUID4,
+    ) -> ProductResponse | None:
+        return await self.product.get_by_sku(
+            owner=owner,
+            sku=sku,
+        )
+
+    async def get_by_text(
+            self,
+            owner: UUID4,
+            text: str,
+    ) -> list[dict]:
+        return await self.product.get_by_text(
+            owner=owner,
+            text=text,
+        )
+
+    async def update_by_id(
+            self,
+            owner: UUID4,
+            product_id: int,
+            title: str,
+            description: str,
+            weight: float,
+            price: float,
+            custom: dict[str, str | int | bool | list | None] = None,
+    ) -> None:
+        await self.product.update(
+            owner=owner,
+            product_id=product_id,
+            title=title,
+            description=description,
+            weight=weight,
+            price=price,
+            custom=custom,
+        )
+
+    async def delete_by_id(
+            self,
+            owner: UUID4,
+            product_id: int,
+    ) -> None:
+        await self.product.delete(
             owner=owner,
             product_id=product_id,
         )
