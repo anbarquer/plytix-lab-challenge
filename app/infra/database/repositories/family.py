@@ -4,7 +4,7 @@ from pydantic import UUID4
 
 from app.core.extensions import logger
 from app.domain.repositories.family import FamilyRepo
-from app.infra.database.mongodb import object_id_from_int, IDX_FAMILY, mongo_db
+from app.infra.database.mongodb import object_id_from_int, IDX_FAMILY, mongo_db, int_from_object_id
 
 
 class FamilyMongoDBRepo(FamilyRepo):
@@ -25,8 +25,23 @@ class FamilyMongoDBRepo(FamilyRepo):
             owner: str,
     ) -> list:
         logger.debug('get all families. owner %s' % owner)
+        # TODO: Check how to use pydantic to deserialize ObjectId for lists
+        # https://stackoverflow.com/questions/55762673/how-to-parse-list-of-models-with-pydantic
+        # rows = FamilyList.parse_obj(
+        #     [FamilyResponse(**row) for row in list(mongo.family.find({'owner': {'$eq': owner}})]
+        # )
+        rows: list = []
         with mongo_db() as mongo:
-            return list(mongo.family.find({'owner': {'$eq': owner}}))
+            for row in list(mongo.family.find({'owner': {'$eq': owner}})):
+                rows.append({
+                    '_id': int_from_object_id(row['_id']),
+                    'owner': row['owner'],
+                    'name': row['name'],
+                    'parent': int_from_object_id(row['parent']) if row['parent'] is not None else None,
+                    'attributes': row['attributes'],
+                })
+
+        return rows
 
     async def create(
             self,

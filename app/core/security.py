@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 
-
 from fastapi import status, Header
 from httpx import Response, AsyncClient
 
@@ -18,32 +17,49 @@ CHALLENGE_BEARER_TOKENS: dict = {
 async def verify_token(
         authorization: str = Header()
 ) -> None:
-    _, token = authorization.split(' ')
+    try:
+        _, token = authorization.split(' ')
 
-    if settings.USER_MANAGEMENT:
-        logger.debug('User management flag active. Checking for bearer tokens')
-        async with AsyncClient():
-            response: Response = await AuthRepo().decode_token(token=token)
+        if settings.USER_MANAGEMENT:
+            logger.debug('User management flag active. Checking for bearer tokens')
+            async with AsyncClient():
+                response: Response = await AuthRepo().decode_token(token=token)
 
-            if response.status_code != status.HTTP_200_OK:
-                raise ErrorException(
-                    status_code=response.status_code,
-                    detail=[
-                        {
-                            'loc': [
-                                'external'
-                            ],
-                            'msg': f'verify: {authorization}, '
-                                   f'url: {response.url}, '
-                                   f'status: {response.status_code}',
-                            'type': 'external_service_error'
-                        }
-                    ]
-                )
+                if response.status_code != status.HTTP_200_OK:
+                    raise ErrorException(
+                        status_code=response.status_code,
+                        detail=[
+                            {
+                                'loc': [
+                                    'external'
+                                ],
+                                'msg': f'verify: {authorization}, '
+                                       f'url: {response.url}, '
+                                       f'status: {response.status_code}',
+                                'type': 'external_service_error'
+                            }
+                        ]
+                    )
 
-            try:
-                decoded: dict = response.json()
-                if not decoded.get('active'):
+                try:
+                    decoded: dict = response.json()
+                    if not decoded.get('active'):
+                        raise WarningException(
+                            status_code=status.HTTP_403_FORBIDDEN,
+                            detail=[
+                                {
+                                    'loc': [
+                                        'external'
+                                    ],
+                                    'msg': 'Unauthorized token',
+                                    'type': 'external_service_error'
+                                }
+                            ]
+                        )
+
+                    return decoded.get('uuid')
+
+                except AttributeError:
                     raise WarningException(
                         status_code=status.HTTP_403_FORBIDDEN,
                         detail=[
@@ -57,23 +73,24 @@ async def verify_token(
                         ]
                     )
 
-                return decoded.get('uuid')
+        if token not in CHALLENGE_BEARER_TOKENS.keys():
+            raise WarningException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=[
+                    {
+                        'loc': [
+                            'external'
+                        ],
+                        'msg': 'Unauthorized token',
+                        'type': 'external_service_error'
+                    }
+                ]
+            )
 
-            except AttributeError:
-                raise WarningException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail=[
-                        {
-                            'loc': [
-                                'external'
-                            ],
-                            'msg': 'Unauthorized token',
-                            'type': 'external_service_error'
-                        }
-                    ]
-                )
+        logger.debug('User management flag inactive. Mocking token')
+        return CHALLENGE_BEARER_TOKENS.get(token)
 
-    if token not in CHALLENGE_BEARER_TOKENS.keys():
+    except ValueError:
         raise WarningException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=[
@@ -86,6 +103,3 @@ async def verify_token(
                 }
             ]
         )
-
-    logger.debug('User management flag inactive. Mocking token')
-    return CHALLENGE_BEARER_TOKENS.get(token)

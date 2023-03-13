@@ -2,7 +2,7 @@
 
 from pydantic import UUID4
 
-from app.domain.entities.family import FamilyList, FamilyResponse
+from app.domain.entities.family import FamilyResponse
 from app.domain.repositories.family import FamilyRepo
 from app.domain.repositories.product import ProductRepo
 
@@ -22,7 +22,7 @@ class FamilyUseCase(object):
     async def get_all(
             self,
             owner: UUID4,
-    ) -> FamilyList | None:
+    ) -> list[dict]:
         return await self.family.get_all(owner=owner)
 
     async def create_family(
@@ -47,4 +47,28 @@ class FamilyUseCase(object):
         return await self.family.get_by_id(
             owner=owner,
             family_id=family_id,
+        )
+
+    async def delete_by_id(
+            self,
+            owner: UUID4,
+            family_id: int,
+    ) -> None:
+        return await self.family.delete(
+            owner=owner,
+            family_id=family_id,
+        )
+
+    async def update_by_id(
+            self,
+            owner: UUID4,
+            family_id: int,
+            name: str,
+            parent: str | None = None
+    ) -> None:
+        return await self.family.update(
+            family_id=family_id,
+            owner=owner,
+            name=name,
+            parent=parent,
         )

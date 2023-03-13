@@ -3,7 +3,7 @@
 from fastapi import APIRouter, status, Depends, Body
 
 from app.core.security import verify_token
-from app.domain.entities.product import ProductRequest, ProductList, ProductResponse
+from app.domain.entities.product import ProductRequest, ProductResponse
 from app.domain.use_cases.product import ProductUseCase
 from app.infra.database.repositories.family import FamilyMongoDBRepo
 from app.infra.database.repositories.product import ProductMongoDBRepo
@@ -22,7 +22,7 @@ async def get_all_products(
                 product=ProductMongoDBRepo(),
             )
         )
-) -> ProductList:
+) -> list[dict]:
     return await use_case.get_all(
         owner=owner,
     )

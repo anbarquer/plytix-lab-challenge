@@ -2,9 +2,10 @@
 
 from pydantic import UUID4
 
-from app.domain.entities.product import ProductList, ProductResponse
+from app.domain.entities.product import ProductResponse
 from app.domain.repositories.family import FamilyRepo
 from app.domain.repositories.product import ProductRepo
+from app.infra.database.mongodb import int_from_object_id
 
 
 class ProductUseCase(object):
@@ -22,8 +23,21 @@ class ProductUseCase(object):
     async def get_all(
             self,
             owner: UUID4,
-    ) -> ProductList | None:
-        return await self.product.get_all(owner=owner)
+    ) -> list[dict]:
+        rows: list = []
+        for row in await self.product.get_all(owner=owner):
+            rows.append({
+                '_id': int_from_object_id(row['_id']),
+                'owner': row['owner'],
+                'sku': row['sku'],
+                'title': row['title'],
+                'description': row['description'],
+                'price': row['price'],
+                'weight': row['weight'],
+                'custom': row['custom'],
+            })
+
+        return rows
 
     async def create_product(
             self,

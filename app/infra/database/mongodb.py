@@ -5,8 +5,7 @@ from itertools import count
 
 import bson
 from fastapi import status
-from pymongo import MongoClient
-
+from pymongo import MongoClient, TEXT
 from app.core.config import settings
 from app.core.exceptions import ErrorException
 
@@ -45,3 +44,10 @@ def mongo_db(
                 }
             ]
         )
+
+
+async def init_idx():
+    with mongo_db() as mongo:
+        mongo.product.create_index([('sku', TEXT)], name='search_index_sku')
+        mongo.product.create_index([('title', TEXT)], name='search_index_title')
+        mongo.product.create_index([('description', TEXT)], name='search_index_description')

@@ -4,11 +4,10 @@
 from fastapi import APIRouter, status, Body, Depends
 
 from app.core.security import verify_token
-from app.domain.entities.family import FamilyRequest, FamilyList, FamilyResponse
+from app.domain.entities.family import FamilyRequest, FamilyResponse
 from app.domain.use_cases.family import FamilyUseCase
 from app.infra.database.repositories.family import FamilyMongoDBRepo
 from app.infra.database.repositories.product import ProductMongoDBRepo
-
 
 router = APIRouter()
 
@@ -24,7 +23,7 @@ async def get_all_families(
                 product=ProductMongoDBRepo(),
             )
         )
-) -> FamilyList:
+) -> list[dict]:
     return await use_case.get_all(
         owner=owner,
     )
@@ -72,11 +71,44 @@ async def create_family(
     )
 
 
-@router.put('/{family_id}')
-async def update_family(family_id: int, family: FamilyRequest = Body(...)):
-    ...
+@router.put(
+    path='/{family_id}'
+)
+async def update_family(
+        family_id: int,
+        owner=Depends(verify_token),
+        use_case=Depends(
+            lambda: FamilyUseCase(
+                family=FamilyMongoDBRepo(),
+                product=ProductMongoDBRepo(),
+            )
+        ),
+        family: FamilyRequest = Body(...)
+) -> None:
+    return use_case.delete_by_id(
+        family_id=family_id,
+        owner=owner,
+        name=family.name,
+        parent=family.parent,
+        attributes=family.attributes,
+    )
 
 
-@router.delete('/{family_id}', status_code=status.HTTP_204_NO_CONTENT)
-async def delete_family(family_id: int):
-    ...
+@router.delete(
+    path='/{family_id}',
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_family(
+        family_id: int,
+        owner=Depends(verify_token),
+        use_case=Depends(
+            lambda: FamilyUseCase(
+                family=FamilyMongoDBRepo(),
+                product=ProductMongoDBRepo(),
+            )
+        ),
+) -> None:
+    return use_case.delete_by_id(
+        owner=owner,
+        family_id=family_id,
+    )
