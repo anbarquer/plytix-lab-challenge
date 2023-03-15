@@ -16,7 +16,7 @@ LAB_CHALLENGE_TOKENS: dict = {
         'active': True,
     },
     'plytixlabchallenge3': {
-        'uuid': '24db5072-3a6a-4aa5-b45c-ec6606b49dee',
+        'uuid': 'd1a6fe9a-52fa-4b2c-9746-5aec51c73c3e',
         'active': False,
     }
 }

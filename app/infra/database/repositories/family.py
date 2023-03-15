@@ -2,7 +2,6 @@
 
 from pydantic import UUID4
 
-from app.core.extensions import logger
 from app.domain.repositories.family import FamilyRepo
 from app.infra.database.mongodb import object_id_from_int, IDX_FAMILY, mongo_db, int_from_object_id
 
@@ -11,9 +10,8 @@ class FamilyMongoDBRepo(FamilyRepo):
     async def get_by_id(
             self,
             family_id: int,
-            owner: str,
+            owner: UUID4,
     ) -> dict | None:
-        logger.debug('get family %s. owner %s' % (family_id, owner))
         with mongo_db() as mongo:
             return mongo.family.find_one({
                 '_id': object_id_from_int(family_id),
@@ -22,9 +20,8 @@ class FamilyMongoDBRepo(FamilyRepo):
 
     async def get_all(
             self,
-            owner: str,
+            owner: UUID4,
     ) -> list:
-        logger.debug('get all families. owner %s' % owner)
         # TODO: Check how to use pydantic to deserialize ObjectId for lists
         # https://stackoverflow.com/questions/55762673/how-to-parse-list-of-models-with-pydantic
         # rows = FamilyList.parse_obj(
@@ -50,7 +47,6 @@ class FamilyMongoDBRepo(FamilyRepo):
             attributes: dict[str, str | int | bool | list | None],
             parent: str | None = None,
     ) -> None:
-        logger.debug('create family %s. owner %s' % (name, owner))
         with mongo_db() as mongo:
             return mongo.family.insert_one({
                 '_id': object_id_from_int(next(IDX_FAMILY)),
@@ -68,7 +64,6 @@ class FamilyMongoDBRepo(FamilyRepo):
             attributes: dict[str, str | int | bool | list | None],
             parent: str | None = None
     ) -> None:
-        logger.debug('update family %s. owner %s' % (family_id, owner))
         with mongo_db() as mongo:
             return mongo.family.update_one({
                 '_id': object_id_from_int(family_id),
@@ -86,7 +81,6 @@ class FamilyMongoDBRepo(FamilyRepo):
             family_id: int,
             owner: UUID4,
     ) -> None:
-        logger.debug('delete family %s for %s' % (family_id, owner))
         with mongo_db() as mongo:
             return mongo.family.delete_one({
                 '_id': object_id_from_int(family_id),

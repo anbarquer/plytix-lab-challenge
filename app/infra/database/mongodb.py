@@ -14,20 +14,20 @@ IDX_FAMILY = count(1)
 IDX_PRODUCT = count(1)
 
 
+def int_from_object_id(obj):
+    return int(str(obj))
+
+
 def object_id_from_int(n):
     s = str(n)
     s = '0' * (24 - len(s)) + s
     return bson.ObjectId(s)
 
 
-def int_from_object_id(obj):
-    return int(str(obj))
-
-
 @contextmanager
 def mongo_db(
 ):
-    client = MongoClient(host=settings.MONGODB_HOST, port=settings.MONGODB_PORT)
+    client = MongoClient(settings.MONGO_DB_URL)
     database = client[f'{settings.MONGODB_DATABASE}']
 
     try:

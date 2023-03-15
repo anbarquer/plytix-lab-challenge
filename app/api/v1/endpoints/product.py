@@ -89,12 +89,22 @@ async def search_products_by_text(
 
 
 @router.get(
-    path='/search_by_family/{product_family_name}'
+    path='/search_by_family/{product_family_name}/'
 )
 async def search_products_by_family(
-        product_family_name: str
-):
-    ...
+        product_family_name: str,
+        owner=Depends(verify_token if settings.USER_MANAGEMENT is True else mock_verfy_token),
+        use_case=Depends(
+            lambda: ProductUseCase(
+                family=FamilyMongoDBRepo(),
+                product=ProductMongoDBRepo(),
+            )
+        ),
+) -> list:
+    return await use_case.search_products_by_family_name(
+        owner=owner,
+        product_family_name=product_family_name
+    )
 
 
 @router.post(

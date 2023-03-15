@@ -10,6 +10,7 @@ from pydantic import HttpUrl
 
 from app.core.exceptions import WarningException
 from app.core.extensions import logger
+from app.domain.repositories.family import FamilyRepo
 from app.domain.repositories.product import ProductRepo
 
 
@@ -43,7 +44,7 @@ def valid_url(url: str) -> str:
 
 async def bulk_load_products_from_url(
         url: HttpUrl,
-        repo: ProductRepo,
+        repo: ProductRepo | FamilyRepo,
 ) -> None:
     try:
         logger.debug('bulk loading products from %s' % url)
@@ -61,7 +62,7 @@ async def bulk_load_products_from_url(
                     data: dict = json.loads(line)
                     await repo.create(**data)
 
-        logger.debug('OK')
+        logger.debug('bulk loading products from %s OK' % url)
 
     except Exception as err:
         logger.error('bulk loading products from %s failed. reason %s' % (url, str(err)))

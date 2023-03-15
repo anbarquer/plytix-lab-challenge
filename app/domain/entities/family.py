@@ -13,7 +13,7 @@ from app.infra.database.mongodb import int_from_object_id
 class FamilyRequest(BaseModel):
     name: str
     parent: str | None = None
-    attributes: dict[str, str | int | bool | list | None] = None
+    attributes: dict[str, str | int | bool | list | None]
 
     class Config:
         allow_population_by_field_name = True

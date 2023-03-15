@@ -54,10 +54,27 @@ class FamilyUseCase(object):
             owner: UUID4,
             family_id: int,
     ) -> None:
-        await self.family.delete(
+        fam = await self.family.get_by_id(
             owner=owner,
             family_id=family_id,
         )
+
+        deleted = await self.family.delete(
+            owner=owner,
+            family_id=family_id,
+        )
+
+        if deleted.deleted_count:
+            affected: list = [f for f in await self.family.get_all(owner=owner) if f['parent'] == family_id]
+            if affected:
+                for family in affected:
+                    await self.family.update(
+                        owner=owner,
+                        family_id=family['_id'],
+                        name=family['name'],
+                        attributes=family['attributes'],
+                        parent=fam['parent'],
+                    )
 
     async def update_by_id(
             self,

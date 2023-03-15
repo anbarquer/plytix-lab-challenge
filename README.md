@@ -4,7 +4,8 @@
 
 ### Python
 
-You can use [pyenv](https://github.com/pyenv/pyenv) to manage multiple python interpreters. This project uses Python **v3.11.X** 
+You can use [pyenv](https://github.com/pyenv/pyenv) to manage multiple python interpreters. This project uses Python **
+v3.11.X**
 
 [Pyenv command examples](https://github.com/pyenv/pyenv/blob/master/COMMANDS.md)
 
@@ -24,7 +25,7 @@ Before installing any dependencies is recommended to create a Python virtual env
 * Deactivate virtualenv: ``exit``
 * Install all dependencies: ``poetry install``
 * Install only production dependencies: ``poetry install --only main``
-    
+
 ### Docker
 
 #### Install
@@ -33,11 +34,13 @@ Install Docker using this [guide](https://docs.docker.com/engine/install/).
 
 #### Post installation steps (optional)
 
-Is recommended to add Docker to sudoers group in order to be able to execute docker commands without sudo [more info](https://docs.docker.com/engine/install/linux-postinstall/).
+Is recommended to add Docker to sudoers group in order to be able to execute docker commands without
+sudo [more info](https://docs.docker.com/engine/install/linux-postinstall/).
 
 ### Kubectl
 
-You can learn how to install and configure ``kubectl`` with [this guide](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/)
+You can learn how to install and configure ``kubectl``
+with [this guide](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/)
 
 ## Deployment
 
@@ -45,13 +48,13 @@ You can learn how to install and configure ``kubectl`` with [this guide](https:/
 
 In order to deploy the new service version we're maintaining two folders with all the needed K8s files:
 
- - ``kubernetes/dev``: K8s files for development environment.
- - ``kubernetes/prod``: K8s files for production environment.
-
+- ``kubernetes/dev``: K8s files for development environment.
+- ``kubernetes/prod``: K8s files for production environment.
 
 ### Manual
 
 First make sure you're in the correct cluster with this command:
+
 ```
   kubectl config current-context
 ```
@@ -60,11 +63,11 @@ Otherwise, you may be deploying in the wrong environment.
 
 You can deploy this service following these steps one by one:
 
- - Service: ``kubectl apply -f kubernetes/<env>/service.yml``
- - Deployment: ``kubectl apply -f kubernetes/<env>/api/deployment.yml``
- - HPA: ``kubectl apply -f kubernetes/<env>/autoscaler.yml``
- - Secrets: ``kubectl apply -f kubernetes/<env>/secret.yml``
- - ConfigMap: ``kubectl apply -f kubernetes/<env>/config.yml``
+- Service: ``kubectl apply -f kubernetes/<env>/service.yml``
+- Deployment: ``kubectl apply -f kubernetes/<env>/api/deployment.yml``
+- HPA: ``kubectl apply -f kubernetes/<env>/autoscaler.yml``
+- Secrets: ``kubectl apply -f kubernetes/<env>/secret.yml``
+- ConfigMap: ``kubectl apply -f kubernetes/<env>/config.yml``
 
 **NOTE**: If you need to create the challenge namespace apply the namespace file first
 
@@ -91,7 +94,7 @@ Finally, you can restart the deployment with this command:
 
 ## Local development
 
-You can use the provided ``docker-compose.yml`` file for local development deployment. This file will deploy a working instance for the API and the worker. Also we're using ``flower`` to monitor tasks and its frontend for the local development environment can be loaded using ``http://0.0.0.0:5555`` address. E.g:
+You can use the provided ``docker-compose.yml`` file for local development deployment.
 
 ``` docker-compose -f docker-compose/docker-compose.yml up --build ```
 
@@ -117,9 +120,98 @@ If everything goes as expected then you will see something like this:
  ( ... )
 ```
 
+## Challenge
+
+### Set up local environment
+
+Every time you start the Python server we're deleting the database in the ``startup`` event in ``app/main.py``.
+If you want to store the data between executions then you must delete this code or use other startup event.
+
+* Start MongoDB database: ``make start-mongodb-docker``
+* Start Python server: ``make run``
+
+Using other terminal:
+* Serve bulk load files: ``make http-server``
+
+And then load the sample test data in other terminal (the last two ones will be blocked)
+* Load test data: ``make load-data``
+
+If everything goes as expected then you will see something like this:
+
+```
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:5000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:34714 - "POST /api/v1/family/ HTTP/1.1" 201 Created
+INFO:     127.0.0.1:34718 - "POST /api/v1/family/ HTTP/1.1" 201 Created
+INFO:     127.0.0.1:34730 - "POST /api/v1/family/ HTTP/1.1" 201 Created
+INFO:     127.0.0.1:34738 - "POST /api/v1/family/ HTTP/1.1" 201 Created
+INFO:     127.0.0.1:34750 - "POST /api/v1/product/bulk_load/?url=http%3A%2F%2F127.0.0.1%3A8666%2Fbulk-load-ndjson-prod.json HTTP/1.1" 200 OK
+DEBUG:   plytix-product-service:2023-03-15 17:36:43:bulk_load.py:50:bulk loading products from http://127.0.0.1:8666/bulk-load-ndjson-prod.json
+DEBUG:   plytix-product-service:2023-03-15 17:36:44:bulk_load.py:65:bulk loading products from http://127.0.0.1:8666/bulk-load-ndjson-prod.json OK
+
+```
+
+### E2E tests
+
+Now you can test the requirements for this challenge using the following requests:
+
+* Get all the product with text ``extra``:
+
+```
+    curl --location 'http://0.0.0.0:5000/api/v1/product/search_by_text/extra/' \
+    --header 'Authorization: Bearer plytixlabchallenge1'
+```
+
+* Get the product with sku ``f212c6a5-d68e-4fcb-a72e-da49270d4912``:
+
+```
+    curl --location 'http://0.0.0.0:5000/api/v1/product/search_by_sku/f212c6a5-d68e-4fcb-a72e-da49270d4912/' \
+    --header 'Authorization: Bearer plytixlabchallenge1'
+```
+
+* Get the product related to the family ``documentary``:
+
+```
+    curl --location 'http://0.0.0.0:5000/api/v1/product/search_by_family/documentary/' \
+    --header 'Authorization: Bearer plytixlabchallenge1'
+```
+
+* Get all families for ``plytixlabchallenge1`` user:
+
+```
+    curl --location 'http://0.0.0.0:5000/api/v1/family/' \
+    --header 'Authorization: Bearer plytixlabchallenge1'
+```
+
+### Authentication
+
+For this challenge we're using a mocked user service middleware that expects an ``Authorization`` header
+with a ``Bearer`` token. If you do not set any ``Authorization`` headers or use an inactive token you'll
+receive a ``403 FORBIDDEN`` status code response. These are the mocked users:
+
+```
+    'plytixlabchallenge1': {
+        'uuid': '24db5072-3a6a-4aa5-b45c-ec6606b49dee',
+        'active': True
+    },
+    'plytixlabchallenge2': {
+        'uuid': 'ba50895f-2a40-4b88-bb6e-8859914742b5',
+        'active': True,
+    },
+    'plytixlabchallenge3': {
+        'uuid': 'd1a6fe9a-52fa-4b2c-9746-5aec51c73c3e',
+        'active': False,
+    }
+```
+
+In a real world example we can use and IDP like [AWS Cognito](https://aws.amazon.com/es/cognito/), [Keylcoak](https://www.keycloak.org/) or [Okta](https://www.okta.com/)
+to store the username, password, roles, realms... In a centralized server that uses OIDC and decode the token in the client using one of the
+well known endpoints. You can check an implementation example in ``decode_token`` implementation in the ``auth`` repository.
+
 ## Swagger UI
 
-If you've successfully built and run the project you can check the API docs with [SwaggerUI](https://swagger.io/tools/swagger-ui/):
+If you've successfully built and run the project you can check the API docs
+with [SwaggerUI](https://swagger.io/tools/swagger-ui/):
 
 - ``/docs``
 - ``/redoc``
@@ -128,37 +220,44 @@ If you've successfully built and run the project you can check the API docs with
 
 * This project uses PEP8 coding style - [PEP8](https://www.python.org/dev/peps/pep-0008/)
 * For the sake of convenience there is an exception with the line length. It was extended to 120 characters.
-If you think this does not apply to your code style standards then edit the ``setup.cfg``file in the main project
-folder and remove the "max-line-length" line.
-
-## Caveats
+  If you think this does not apply to your code style standards then edit the ``setup.cfg``file in the main project
+  folder and remove the "max-line-length" line.
 
 ## Future work
 
 ### Caching
 
-* If you're going to a SQL solution then adding a caching layer will increase the performance. Either using a persistent
-cache system of in memory.
+* Adding a caching layer will increase the performance. Either using a persistent cache system or in memory.
 
 ### Queue
 
 * The used queue system (that is a simple but working solution) does not scale if they're too much requests and more
-process accessing to the data due to locking. In Python, you can use [Celery](http://www.celeryproject.org/) or
-[Redis](https://redis.io/)
+  process accessing to the data due to locking. In Python, you can use [Celery](http://www.celeryproject.org/) or
+  [Redis](https://redis.io/)
+
+### Database
+
+* Now we're assuring the consistency in the business logic layer. This is not efficient, we're loading all the database
+  in RAM and we're wasting process time in filtering.
+  You can set a MongoDB replica set
+  the [change_stream](https://pymongo.readthedocs.io/en/stable/api/pymongo/change_stream.html) to listen the database
+  events and execute some logic.
+
+* Create [indexes](https://www.mongodb.com/docs/manual/indexes/) in the most queries arguments like ``owner``
+
+* Use a SQL solution like Postgres for the data layer. If you don't have to iterate or search inside the JSON fields you
+  can store them using [JSON types](https://www.postgresql.org/docs/current/datatype-json.html)
 
 ## Credits
 
 This package was highly inspired in **Cookiecutter** project template.
+
 * [Cookiecutter](https://github.com/audreyr/cookiecutter)
 * **Antonio Diego Barquero Cuadrado** - [Send mail](mailto:anbarquer@gmail.com)
 
 ## License
 
 This project is licensed under the MIT license - see the [LICENSE](LICENSE) file for details.
-
-## Contributing
-
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) for details on the process for submitting merge requests or issues to us.
 
 ## Versioning
 

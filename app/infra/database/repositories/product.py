@@ -4,7 +4,6 @@ import uuid
 
 from pydantic import UUID4
 
-from app.core.extensions import logger
 from app.domain.entities.product import ProductResponse
 from app.domain.repositories.product import ProductRepo
 from app.infra.database.mongodb import object_id_from_int, IDX_PRODUCT, mongo_db, int_from_object_id
@@ -14,9 +13,8 @@ class ProductMongoDBRepo(ProductRepo):
     async def get_by_id(
             self,
             product_id: int,
-            owner: str,
+            owner: UUID4,
     ) -> dict | None:
-        logger.debug('get product %s. owner %s' % (product_id, owner))
         with mongo_db() as mongo:
             return mongo.product.find_one({
                 '_id': object_id_from_int(product_id),
@@ -27,7 +25,6 @@ class ProductMongoDBRepo(ProductRepo):
             self,
             owner: str,
     ) -> list:
-        logger.debug('get all products. owner %s' % owner)
         # TODO: Check how to use pydantic to deserialize ObjectId for lists
         # https://stackoverflow.com/questions/55762673/how-to-parse-list-of-models-with-pydantic
         # rows = ProductList.parse_obj(
@@ -59,7 +56,6 @@ class ProductMongoDBRepo(ProductRepo):
             custom: dict[str, str | int | bool | list | None] = None,
             sku: UUID4 | None = None,
     ) -> None:
-        logger.debug('create product %s. owner %s' % (title, owner))
         with mongo_db() as mongo:
             return mongo.product.insert_one({
                 '_id': object_id_from_int(next(IDX_PRODUCT)),
@@ -82,7 +78,6 @@ class ProductMongoDBRepo(ProductRepo):
             price: float,
             custom: dict[str, str | int | bool | list | None] = None
     ) -> None:
-        logger.debug('update product %s. owner %s' % (product_id, owner))
         with mongo_db() as mongo:
             return mongo.product.update_one({
                 '_id': object_id_from_int(product_id),
@@ -102,7 +97,6 @@ class ProductMongoDBRepo(ProductRepo):
             product_id: int,
             owner: UUID4,
     ) -> None:
-        logger.debug('delete product %s for %s' % (product_id, owner))
         with mongo_db() as mongo:
             return mongo.product.delete_one({
                 '_id': object_id_from_int(product_id),
@@ -114,7 +108,6 @@ class ProductMongoDBRepo(ProductRepo):
             sku: UUID4,
             owner: UUID4,
     ) -> ProductResponse | None:
-        logger.debug('get by sku %s for %s' % (sku, owner))
         with mongo_db() as mongo:
             return mongo.product.find_one({'owner': owner, 'sku': sku})
 
@@ -123,8 +116,6 @@ class ProductMongoDBRepo(ProductRepo):
             owner: UUID4,
             text: str,
     ) -> list:
-        logger.debug('get by text %s for %s' % (text, owner))
-
         regex: str = f".*{text}.*"
         rows: list = []
         query: dict = {

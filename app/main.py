@@ -32,15 +32,15 @@ app.include_router(v1_router, prefix=settings.API_PREFIX)
 @app.on_event('startup')
 async def startup_event():
     logger.debug('Starting service...')
-    logger.debug('User management %s' % settings.USER_MANAGEMENT)
+    logger.debug('dropping database %s' % settings.MONGODB_DATABASE)
+    client = MongoClient(settings.MONGO_DB_URL)
+    client.drop_database(settings.MONGODB_DATABASE)
+    logger.debug('User management => %s' % settings.USER_MANAGEMENT)
 
 
 @app.on_event('shutdown')
 def shutdown_event():
-    logger.debug('Deleting database %s' % (settings.MONGODB_DATABASE))
-
-    client = MongoClient(host=settings.MONGODB_HOST, port=settings.MONGODB_PORT)
-    client.drop_database(settings.MONGODB_DATABASE)
+    pass
 
 
 if __name__ == '__main__':

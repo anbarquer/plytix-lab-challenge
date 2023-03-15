@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     MONGODB_HOST: str = os.environ.get('MONGODB_HOST', 'localhost')
     MONGODB_PORT: int = int(os.environ.get('MONGODB_PORT', '27017'))
     MONGODB_DATABASE: str = os.environ.get('MONGODB_DATABASE', 'product-service')
+    MONGO_DB_URL: str = os.environ.get('MONGO_DB_URL', 'mongodb://root:root@localhost/?authSource=admin&tls=false')
 
     IDP_BASE_URL: str = os.environ.get('IDP_BASE_URL', 'http://idp-service')
     IDP_REALM_NAME: str = os.environ.get('IDP_REALM_NAME', 'realm')
