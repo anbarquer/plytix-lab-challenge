@@ -15,20 +15,13 @@ spec:
     spec:
       containers:
         - name: plytix-product-service
-          image: anbarquer/plytix-product-service:0.0.1
+          image: ""
           command: [ "uvicorn" ]
           args: [ "app.main:app", "--log-level", "debug", "--port", "5000", "--host", "0.0.0.0", "--workers", "1" ]
           ports:
             - name: http
               containerPort: 5000
           imagePullPolicy: Always
-          resources:
-            limits:
-              cpu: "120m"
-              memory: "250Mi"
-            requests:
-              cpu: "70m"
-              memory: "50Mi"
           env:
             - name: LOG_LEVEL
               value: "INFO"

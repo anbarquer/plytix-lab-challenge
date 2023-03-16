@@ -5,9 +5,10 @@ metadata:
   namespace: challenge
 data:
   IDP_INTROSPECT_ENDPOINT: "/auth/realms/{realm}/protocol/openid-connect/token/introspect"
-  IDP_BASE_URL: "http://idp-service"
-  IDP_REALM_NAME: "realm"
+  IDP_BASE_URL: "http://idp-service:8080"
   MONGODB_HOST: "mongo-service"
   MONGODB_PORT: "27017"
   MONGODB_DATABASE: "product-service"
-  USER_MANAGEMENT: "True"
+  USER_MANAGEMENT: "False"
+  MONGO_DB_URL: "mongodb://mongo-service:27017/"
+

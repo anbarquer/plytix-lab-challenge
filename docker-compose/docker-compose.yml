@@ -4,14 +4,12 @@ services:
   db:
     build:
       context: ../
-      dockerfile: docker-compose/mongo/Dockerfile
+      dockerfile: docker-compose/db/Dockerfile
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: root
     ports:
       - '27017:27017'
-    volumes:
-      - data:/data/db
     healthcheck:
       test: |
         test $$(mongosh --quiet -u root -p root --eval "try { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost' }] }).ok } catch (_) { rs.status().ok }") -eq 1
@@ -21,7 +19,7 @@ services:
     restart: unless-stopped
     build:
       context: ../
-      dockerfile: docker-compose/python/Dockerfile
+      dockerfile: docker-compose/api/Dockerfile
     environment:
       MONGO_DB_URL: "mongodb://root:root@localhost/?authSource=admin&tls=false"
     expose:
@@ -33,9 +31,6 @@ services:
     depends_on:
       - db
     entrypoint: [ "uvicorn", "app.main:app", "--log-level", "debug", "--port", "5000", "--host", "0.0.0.0", "--workers", "1" ]
-
-volumes:
-  data:
 
 
 

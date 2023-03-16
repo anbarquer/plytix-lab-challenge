@@ -5,7 +5,7 @@ metadata:
   namespace: challenge
 spec:
   selector:
-    app: auth
+    app: plytix-product-service
   type: NodePort
   ports:
     - protocol: TCP

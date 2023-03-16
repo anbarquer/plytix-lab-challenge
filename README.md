@@ -4,8 +4,7 @@
 
 ### Python
 
-You can use [pyenv](https://github.com/pyenv/pyenv) to manage multiple python interpreters. This project uses Python **
-v3.11.X**
+You can use [pyenv](https://github.com/pyenv/pyenv) to manage multiple python interpreters. This project uses Python __v3.11.X__
 
 [Pyenv command examples](https://github.com/pyenv/pyenv/blob/master/COMMANDS.md)
 
@@ -48,8 +47,8 @@ with [this guide](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/)
 
 In order to deploy the new service version we're maintaining two folders with all the needed K8s files:
 
-- ``kubernetes/dev``: K8s files for development environment.
-- ``kubernetes/prod``: K8s files for production environment.
+- ``kubernetes/api``: K8s files for product service API
+- ``kubernetes/db``: K8s files for MongoDB database
 
 ### Manual
 
@@ -63,11 +62,11 @@ Otherwise, you may be deploying in the wrong environment.
 
 You can deploy this service following these steps one by one:
 
-- Service: ``kubectl apply -f kubernetes/<env>/service.yml``
-- Deployment: ``kubectl apply -f kubernetes/<env>/api/deployment.yml``
-- HPA: ``kubectl apply -f kubernetes/<env>/autoscaler.yml``
-- Secrets: ``kubectl apply -f kubernetes/<env>/secret.yml``
-- ConfigMap: ``kubectl apply -f kubernetes/<env>/config.yml``
+- Service: ``kubectl apply -f kubernetes/api/service.yml``
+- Deployment: ``kubectl apply -f kubernetes/api/deployment.yml``
+- HPA: ``kubectl apply -f kubernetes/api/autoscaler.yml``
+- Secrets: ``kubectl apply -f kubernetes/api/secret.yml``
+- ConfigMap: ``kubectl apply -f kubernetes/api/config.yml``
 
 **NOTE**: If you need to create the challenge namespace apply the namespace file first
 
@@ -78,10 +77,8 @@ You can deploy this service following these steps one by one:
 Or you can apply all of them with this command:
 
 ```
-  for file in `find kubernetes/<env> -type f -name "*.yml"`; do kubectl apply -f $file; done
+  for file in `find kubernetes/api -type f -name "*.yml"`; do kubectl apply -f $file; done
 ```
-
-* ``env=<dev|prod>``
 
 Finally, you can restart the deployment with this command:
 
@@ -90,7 +87,6 @@ Finally, you can restart the deployment with this command:
 ```
 
 * ``namespace=challenge``
-* ``env=<dev|prod>``
 
 ## Local development
 
@@ -247,6 +243,10 @@ with [SwaggerUI](https://swagger.io/tools/swagger-ui/):
 
 * Use a SQL solution like Postgres for the data layer. If you don't have to iterate or search inside the JSON fields you
   can store them using [JSON types](https://www.postgresql.org/docs/current/datatype-json.html)
+
+### Monitoring
+
+* Monitorization with [Sentry](https://docs.sentry.io/platforms/python/guides/fastapi/)
 
 ## Credits
 

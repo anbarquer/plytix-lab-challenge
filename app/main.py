@@ -2,7 +2,6 @@
 
 import uvicorn
 from fastapi import FastAPI
-from pymongo import MongoClient
 from starlette.middleware.cors import CORSMiddleware
 
 from app.api import health
@@ -25,22 +24,18 @@ if settings.BACKEND_CORS_ORIGINS:
         allow_headers=['*'],
     )
 
-app.include_router(health.router, prefix=settings.HEALTH_CHECK_ENDPOINT, tags=['health'])
+app.include_router(health.router, tags=['health'])
 app.include_router(v1_router, prefix=settings.API_PREFIX)
 
 
 @app.on_event('startup')
 async def startup_event():
-    logger.debug('Starting service...')
-    logger.debug('dropping database %s' % settings.MONGODB_DATABASE)
-    client = MongoClient(settings.MONGO_DB_URL)
-    client.drop_database(settings.MONGODB_DATABASE)
-    logger.debug('User management => %s' % settings.USER_MANAGEMENT)
+    logger.debug('Start up event')
 
 
 @app.on_event('shutdown')
 def shutdown_event():
-    pass
+    logger.debug('Shutdown event')
 
 
 if __name__ == '__main__':
